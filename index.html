@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f7">
+  <meta name="description" content="خريطة شبكية تفاعلية للتجميع الموضوعي لآيات سورة البقرة">
+  <title>الخريطة الموضوعية لسورة البقرة</title>
+  <link rel="preconnect" href="https://quran.com.ly" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">خريطة موضوعية تفاعلية</div>
+      <h1>التجميع الموضوعي لآيات سورة البقرة</h1>
+      <p>خريطة شبكية واسعة: العناوين مرتبة من اليمين إلى اليسار، وتتسع تلقائياً عند فتح الفروع.</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="toolbar" aria-label="أدوات الخريطة">
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="ابحث في العناوين أو أرقامها أو نطاق الآيات…" aria-label="البحث في الخريطة">
+        <button id="clearSearch" type="button" aria-label="مسح البحث" hidden>×</button>
+      </label>
+      <div class="toolbar-group">
+        <button id="expandAll" class="button" type="button">فتح الفروع</button>
+        <button id="collapseAll" class="button" type="button">إغلاق الفروع</button>
+      </div>
+      <div class="toolbar-group zoom-tools">
+        <button id="zoomOut" class="button icon-button" type="button" aria-label="تصغير">−</button>
+        <output id="zoomValue">100%</output>
+        <button id="zoomIn" class="button icon-button" type="button" aria-label="تكبير">+</button>
+        <button id="fitWidth" class="button" type="button">ملاءمة العرض</button>
+      </div>
+      <div class="toolbar-group edit-tools">
+        <button id="addMain" class="button primary" type="button">＋ عنوان رئيسي</button>
+        <button id="exportData" class="button" type="button">تصدير التعديلات</button>
+        <button id="importData" class="button" type="button">استيراد</button>
+        <button id="resetData" class="button quiet" type="button">استعادة الأصل</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <div class="status-row">
+      <div class="map-hint"><span class="hint-mark"></span> اضغط زر السهم لفتح الفروع أو إغلاقها. اختر العقدة لتعديلها أو إضافة فروع إليها أو حذفها.</div>
+      <div id="saveStatus" class="save-status">التعديلات تُحفظ في هذا المتصفح</div>
+    </div>
+
+    <section class="graph-frame" aria-label="الخريطة الشبكية">
+      <div class="graph-topline">
+        <div><strong>الخريطة الشبكية</strong><span id="nodeCount"></span></div>
+        <span class="graph-directions">الترتيب: من اليمين إلى اليسار ← · تتمدد الصفوف تلقائياً عند فتح الفروع</span>
+      </div>
+      <div id="graphViewport" class="graph-viewport" tabindex="0" aria-label="مساحة الخريطة؛ يمكن التمرير لرؤية بقية العقد">
+        <div id="graphStage" class="graph-stage">
+          <svg id="graphSvg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شبكة تفاعلية من عقد عناوين سورة البقرة وروابط سهمية">
+            <defs></defs>
+            <g id="edgeLayer"></g>
+            <g id="nodeLayer"></g>
+          </svg>
+        </div>
+      </div>
+      <div id="emptySearch" class="empty-search" hidden>لا توجد عقد تطابق عبارة البحث.</div>
+    </section>
+
+    <section id="inspector" class="inspector" hidden aria-live="polite">
+      <div class="inspector-heading">
+        <div>
+          <div class="inspector-kicker">العقدة المحددة</div>
+          <div id="inspectorNumber" class="inspector-number"></div>
+        </div>
+        <button id="closeInspector" class="close-button" type="button" aria-label="إغلاق التفاصيل">×</button>
+      </div>
+      <h2 id="inspectorTitle"></h2>
+      <div class="inspector-meta">
+        <div><span>نطاق الآيات</span><strong id="inspectorRange"></strong></div>
+        <div><span>عدد الآيات</span><strong id="inspectorCount"></strong></div>
+        <div><span>المستوى</span><strong id="inspectorLevel"></strong></div>
+      </div>
+      <p id="inspectorWarning" class="warning" hidden></p>
+      <p id="inspectorParent" class="parent-note"></p>
+      <div class="inspector-actions">
+        <button id="editNode" class="button primary" type="button">تعديل العقدة</button>
+        <button id="addChild" class="button" type="button">＋ إضافة عقدة متفرعة</button>
+        <button id="moveRight" class="button move-button" type="button" hidden title="نقل خطوة إلى اليمين؛ إلى ترتيب سابق">السابق →</button>
+        <button id="moveLeft" class="button move-button" type="button" hidden title="نقل خطوة إلى اليسار؛ إلى ترتيب لاحق">← التالي</button>
+        <button id="deleteNode" class="button danger" type="button" hidden>حذف العقدة وفروعها</button>
+      </div>
+    </section>
+
+    <section class="help-strip">
+      <strong>ملاحظة حول الحفظ والمشاركة:</strong>
+      تعديلاتك تُحفظ تلقائياً في المتصفح الحالي. يمكنك تعديل العقد وإضافة فروع أو حذف عقدة مع جميع فروعها التابعة بعد تأكيد العملية. استخدم «تصدير التعديلات» للاحتفاظ بنسخة أو نقلها إلى جهاز آخر.
+    </section>
+
+    <footer class="footer">
+      العناوين منقولة من الملف المرفق. نطاق الآيات يظهر مرة واحدة أسفل كل عقدة، منفصلاً عن نص العنوان. أُبقيت الملاحظات الإشكالية كما وردت في المصدر.
+    </footer>
+  </main>
+
+  <div id="verseBackdrop" class="modal-backdrop verse-backdrop" hidden>
+    <section class="verse-modal" role="dialog" aria-modal="true" aria-labelledby="verseTitle">
+      <div class="verse-modal-top">
+        <div>
+          <div class="inspector-kicker">نص الآيات بالرسم العثماني – رواية حفص</div>
+          <h2 id="verseTitle">آيات العنوان</h2>
+          <p id="verseSubtitle" class="verse-subtitle"></p>
+          <div id="verseRange" class="verse-range"></div>
+        </div>
+        <button id="closeVerses" class="close-button" type="button" aria-label="إغلاق نافذة الآيات">×</button>
+      </div>
+      <div class="verse-toolbar">
+        <span id="verseStatus" role="status">جارٍ استحضار الآيات…</span>
+        <a href="https://equran.me/read-2.html" target="_blank" rel="noopener noreferrer">فتح المصدر في Equran.me ↗</a>
+      </div>
+      <div id="verseList" class="verse-list" dir="rtl"></div>
+      <div class="verse-modal-footer">
+        <span id="verseSource"></span>
+        <button id="retryVerses" class="button" type="button" hidden>إعادة المحاولة</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="editorBackdrop" class="modal-backdrop" hidden>
+    <section class="editor" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+      <div class="editor-top">
+        <div>
+          <div class="inspector-kicker">تحرير محتوى الخريطة</div>
+          <h2 id="editorTitle">تعديل العقدة</h2>
+        </div>
+        <button id="cancelEditorTop" class="close-button" type="button" aria-label="إغلاق نافذة التحرير">×</button>
+      </div>
+      <form id="nodeForm">
+        <label>رقم العقدة أو رمزها<input id="formNumber" type="text" required maxlength="30"></label>
+        <label>نص العنوان<textarea id="formTitle" rows="4" required maxlength="500"></textarea></label>
+        <div class="form-two">
+          <label>نطاق الآيات<input id="formRange" type="text" placeholder="مثال: 12–18 أو 12 و14"></label>
+          <label>عدد الآيات<input id="formCount" type="number" min="0" max="286" placeholder="يُحسب تلقائياً عند الإمكان"></label>
+        </div>
+        <p class="form-note">اكتب نص العنوان دون تكرار نطاق الآيات؛ سيظهر النطاق في سطر مستقل أسفل العقدة.</p>
+        <div class="form-actions">
+          <button id="cancelEditor" class="button" type="button">إلغاء</button>
+          <button class="button primary" type="submit">حفظ</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
