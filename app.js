@@ -107,7 +107,23 @@
         if (parsed && parsed.root && Array.isArray(parsed.root.children)) data = parsed;
       }
     } catch (e) { /* التخزين قد لا يكون متاحاً عند فتح الملف محلياً في بعض المتصفحات */ }
+    fixSavedOrder();
     indexTree();
+  }
+  // من لديه نسخة محفوظة بالترتيب القديم للعنوان 2 (28–39 قبل 23–27) تُرتّب له مرة واحدة دون المساس بتعديلاته
+  function fixSavedOrder() {
+    try {
+      const key='bq-topic-order-fix-s2';
+      if (localStorage.getItem(key)) return;
+      const node=data.root.children.find(n=>n.id==='s2');
+      const kids=node && node.children;
+      if (kids && kids.map(n=>n.id).join()==='s2-1,s2-2,s2-3,s2-4,s2-5,s2-6') {
+        kids.push(kids.splice(2,1)[0]);
+        renumberChildren(node);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+      localStorage.setItem(key,'1');
+    } catch (e) { /* لا تخزين */ }
   }
   function saveData() {
     try {
@@ -680,7 +696,8 @@
       if (!numbers.length) throw new Error('لم أتمكن من تفسير نطاق الآيات المسجل لهذه العقدة.');
       const text=htmlEl('p','verse-text');
       if (numbers.includes(1)) {
-        text.append(htmlEl('span','verse-basmala-inline','بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'));
+        // البسملة في سطر مستقل فوق الآية الأولى
+        el('verseList').append(htmlEl('p','verse-basmala','بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'));
       }
       let missing=0;
       for (const number of numbers) {

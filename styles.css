@@ -129,7 +129,7 @@ h1 { margin: 7px 0 4px; font-size: clamp(23px,2.3vw,34px); line-height: 1.5; }
 .verse-toolbar a:hover { text-decoration: underline; }
 .verse-list { padding: 8px 22px 20px; overflow: auto; overscroll-behavior: contain; }
 .verse-text { margin: 0; color: #273b3d; font-family: 'KFGQPC Hafs','Amiri Quran','Amiri',serif; font-size: clamp(21px,2.4vw,29px); line-height: 2.2; text-align: justify; text-align-last: right; direction: rtl; }
-.verse-basmala-inline { color: #80673d; white-space: nowrap; }
+.verse-basmala { margin: 4px 0 10px; padding-bottom: 8px; border-bottom: 1px solid #eee4d2; color: #80673d; font-family: 'KFGQPC Hafs','Amiri Quran','Amiri',serif; font-size: clamp(21px,2.4vw,29px); line-height: 2; text-align: center; }
 .verse-number { display: inline; margin-inline: 3px; color: #967238; font-family: 'KFGQPC Hafs','Amiri',serif; font-size: .82em; white-space: nowrap; }
 .verse-modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid #eee4d2; background: #fffdf8; color: #8b8980; font-size: 10px; line-height: 1.7; }
 .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(16,33,40,.48); }
